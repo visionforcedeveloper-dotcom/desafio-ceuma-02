@@ -1,0 +1,79 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalhes do Personagem</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="details-body">
+
+
+  <header class="details-header">
+    <img src="img/PngItem_438051 1.png">
+      <img src="img/Mask group.png">
+    <a href="index.html" class="back-button">← GO BACK</a>
+    <h1>Rick and Morty</h1>
+  </header>
+
+
+  <main class="details-container" id="character-details"></main>
+
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+
+
+    async function carregarDetalhes() {
+      const response = await fetch(`https://rickandmortyapi.com/api/character/${id}`);
+      const character = await response.json();
+
+
+      
+      const episodes = await Promise.all(
+        character.episode.map(ep => fetch(ep).then(res => res.json()))
+      );
+
+
+      document.getElementById("character-details").innerHTML = `
+        <div class="character-left">
+          <img src="${character.image}" alt="${character.name}" class="character-img">
+          <h2>${character.name}</h2>
+          <div class="info-block">
+            <h3>Informations</h3>
+            <p><strong>Gender:</strong> ${character.gender}</p>
+            <p><strong>Status:</strong> ${character.status}</p>
+            <p><strong>Specie:</strong> ${character.species}</p>
+            <p><strong>Origin:</strong> ${character.origin.name}</p>
+            <p><strong>Type:</strong> ${character.type || "Unknown"}</p>
+            <p><strong>Location:</strong> ${character.location.name}</p>
+          </div>
+        </div>
+
+
+        <div class="character-right">
+          <h3>Episodes</h3>
+          <div class="episodes-list">
+            ${episodes.map(ep => `
+              <div class="episode-card">
+                <div class="episode-info">
+                  <h4>${ep.episode}</h4>
+                  <p>${ep.name}</p>
+                </div>
+                <span>${new Date(ep.air_date).toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+
+    carregarDetalhes();
+  </script>
+</body>
+</html>
+
